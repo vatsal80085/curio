@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@import "@fontsource/newsreader/300.css";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/500.css";
+@import "@fontsource/newsreader/600.css";
+@import "@fontsource/newsreader/400-italic.css";
+@import "@fontsource/newsreader/500-italic.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-sidebar: var(--sidebar);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
+  --color-slate: var(--slate);
+  --color-slate-soft: var(--slate-soft);
+  --color-ochre: var(--ochre);
+  --color-ochre-soft: var(--ochre-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #F7F4EE;
+  --surface: #FDFBF7;
+  --surface-muted: #EFEAE0;
+  --sidebar: #F2EEE6;
+  --border: #E3DDD0;
+  --border-strong: #CFC6B4;
+  --text: #23201C;
+  --text-secondary: #625C52;
+  --text-muted: #8C8477;
+  --accent: #526046;
+  --accent-hover: #424E38;
+  --accent-soft: #E5EAE0;
+  --accent-fg: #FAF8F3;
+  --warm: #9A6646;
+  --warm-soft: #F1E6DD;
+  --slate: #4F6270;
+  --slate-soft: #E3E9EC;
+  --ochre: #8C7032;
+  --ochre-soft: #EFE8D4;
+  --danger: #9B3F39;
+  --danger-soft: #F3E2E0;
+  --shadow-card: 0 1px 2px rgba(35, 32, 28, 0.04), 0 4px 16px -8px rgba(35, 32, 28, 0.06);
+  --shadow-card-hover: 0 2px 6px rgba(35, 32, 28, 0.05), 0 10px 26px -10px rgba(35, 32, 28, 0.1);
+  --shadow-modal: 0 20px 60px -15px rgba(24, 21, 17, 0.22), 0 0 0 1px rgba(35, 32, 28, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #171613;
+  --surface: #1F1D19;
+  --surface-muted: #282520;
+  --sidebar: #1A1815;
+  --border: #312D27;
+  --border-strong: #443E35;
+  --text: #ECE6DA;
+  --text-secondary: #ABA395;
+  --text-muted: #7C756A;
+  --accent: #8EA37C;
+  --accent-hover: #A2B590;
+  --accent-soft: #252C20;
+  --accent-fg: #181A15;
+  --warm: #CA9674;
+  --warm-soft: #2E241E;
+  --slate: #8AA2B4;
+  --slate-soft: #20272C;
+  --ochre: #C9AE68;
+  --ochre-soft: #2C271B;
+  --danger: #D4736C;
+  --danger-soft: #31201F;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 20px -10px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.28), 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 248, 234, 0.06);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+}
+
+.editorial-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease, background-color 180ms ease;
+}
+
+.editorial-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.editorial-modal {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-modal);
+}
+
+.editorial-rule {
+  border-top: 1px solid var(--border);
+}
+
+/* Subtle archival scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  background-clip: content-box;
+}
+
+/* Gentle paper-grain overlay on poster fallbacks */
+.poster-texture {
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.14), transparent 55%),
+    radial-gradient(circle at 85% 88%, rgba(0, 0, 0, 0.16), transparent 60%);
+}
+
+@keyframes curio-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-curio-in {
+  animation: curio-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Overlay animations for Radix dialogs */
+@keyframes overlay-show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-show {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes drawer-show {
+  from {
+    opacity: 0.6;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.dialog-overlay[data-state='open'] {
+  animation: overlay-show 160ms ease-out;
+}
+
+.dialog-content[data-state='open'] {
+  animation: modal-show 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-content[data-state='open'] {
+  animation: drawer-show 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
