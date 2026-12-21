@@ -22,6 +22,7 @@ export const archiveEntrySchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1, 'Title is required').max(300),
   category: categorySchema,
+  additionalCategories: z.array(categorySchema).optional(),
   status: statusSchema.default('planned'),
   platform: z.string().max(160).optional(),
   issuer: z.string().max(160).optional(),

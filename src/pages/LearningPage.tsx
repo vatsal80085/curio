@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Award,
+  BookOpen,
   ExternalLink,
   GraduationCap,
   Paperclip,
@@ -10,6 +11,13 @@ import {
 import { useApp } from '@/contexts/AppContext';
 import { useEntries } from '@/hooks/useArchiveData';
 import type { ArchiveEntry, Category } from '@/types/archive';
+import {
+  CATEGORY_MAP,
+  LEARNING_CATEGORIES,
+  entryHasAnyCategory,
+  entryHasCategory,
+  getEntryCategories,
+} from '@/utils/categories';
 import { safeExternalUrl } from '@/utils/cn';
 import { formatShortDate, getEntrySortDate } from '@/utils/dates';
 import { Button } from '@/components/ui/button';
@@ -20,7 +28,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { EntryFormModal } from '@/components/shared/EntryFormModal';
 import { QuickAddBar } from '@/components/shared/QuickAddBar';
 
-type LearningTab = 'all' | 'certifications' | 'courses' | 'explorations' | 'history';
+type LearningTab = 'all' | 'certifications' | 'courses' | 'books' | 'explorations' | 'history';
 
 export function LearningPage() {
   const { openEntryDetail } = useApp();
@@ -39,13 +47,7 @@ export function LearningPage() {
   }, [searchParams]);
 
   const learningItems = useMemo(
-    () =>
-      entries.filter(
-        (e) =>
-          e.category === 'certification' ||
-          e.category === 'course' ||
-          e.category === 'technical_exploration'
-      ),
+    () => entries.filter((e) => entryHasAnyCategory(e, LEARNING_CATEGORIES)),
     [entries]
   );
 
@@ -59,9 +61,10 @@ export function LearningPage() {
 
   const filtered = useMemo(() => {
     return learningItems.filter((item) => {
-      if (tab === 'certifications' && item.category !== 'certification') return false;
-      if (tab === 'courses' && item.category !== 'course') return false;
-      if (tab === 'explorations' && item.category !== 'technical_exploration') return false;
+      if (tab === 'certifications' && !entryHasCategory(item, 'certification')) return false;
+      if (tab === 'courses' && !entryHasCategory(item, 'course')) return false;
+      if (tab === 'books' && !entryHasCategory(item, 'book')) return false;
+      if (tab === 'explorations' && !entryHasCategory(item, 'technical_exploration')) return false;
       if (tab === 'history' && item.status !== 'completed') return false;
       if (issuerFilter !== 'all' && item.issuer !== issuerFilter) return false;
       return true;
@@ -69,13 +72,16 @@ export function LearningPage() {
   }, [learningItems, tab, issuerFilter]);
 
   const certifications = useMemo(
-    () => filtered.filter((i) => i.category === 'certification'),
+    () => filtered.filter((i) => entryHasCategory(i, 'certification')),
     [filtered]
   );
 
   const nonCerts = useMemo(
-    () => filtered.filter((i) => i.category !== 'certification'),
-    [filtered]
+    () =>
+      tab === 'all'
+        ? filtered.filter((i) => !entryHasCategory(i, 'certification'))
+        : filtered,
+    [filtered, tab]
   );
 
   const completionGroups = useMemo(() => {
@@ -106,13 +112,15 @@ export function LearningPage() {
     { id: 'all', label: 'All learning' },
     { id: 'certifications', label: 'Certifications gallery' },
     { id: 'courses', label: 'Courses' },
+    { id: 'books', label: 'Books' },
     { id: 'explorations', label: 'Explorations' },
     { id: 'history', label: 'Completion history' },
   ];
 
   const stats = useMemo(
     () => ({
-      certs: learningItems.filter((i) => i.category === 'certification').length,
+      certs: learningItems.filter((i) => entryHasCategory(i, 'certification')).length,
+      books: learningItems.filter((i) => entryHasCategory(i, 'book')).length,
       completed: learningItems.filter((i) => i.status === 'completed').length,
       inProgress: learningItems.filter((i) => i.status === 'in_progress').length,
     }),
@@ -128,10 +136,14 @@ export function LearningPage() {
             Learning &amp; Certifications
           </h1>
           <p className="text-sm text-ink-secondary">
-            Preserve courses, badges, and credentials from Cisco, AWS, ServiceNow, Kaggle, and beyond — including the quiet wins off your resume.
+            Preserve courses, books, badges, and credentials from Cisco, AWS, ServiceNow, Kaggle, and beyond — including the quiet wins off your resume.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="outline" onClick={() => openCreate('book')}>
+            <BookOpen className="h-4 w-4" />
+            Add book
+          </Button>
           <Button variant="outline" onClick={() => openCreate('course')}>
             <GraduationCap className="h-4 w-4" />
             Add course
@@ -145,10 +157,10 @@ export function LearningPage() {
 
       {/* Instant name-only quick add / paste list */}
       <QuickAddBar
-        categories={['course', 'certification', 'technical_exploration']}
-        defaultCategory="course"
+        categories={['course', 'certification', 'book', 'technical_exploration']}
+        defaultCategory={tab === 'books' ? 'book' : tab === 'certifications' ? 'certification' : 'course'}
         defaultStatus="completed"
-        placeholder="Type a course or certification name (or paste multiple lines)..."
+        placeholder="Type a course, certification, or book name (or paste multiple lines)..."
       />
 
       {/* Subtle summary strip */}
@@ -156,6 +168,11 @@ export function LearningPage() {
         <div>
           <span className="font-serif text-2xl text-ink mr-2">{stats.certs}</span>
           <span>certifications recorded</span>
+        </div>
+        <div className="h-4 w-px bg-border hidden sm:block" />
+        <div>
+          <span className="font-serif text-2xl text-ink mr-2">{stats.books}</span>
+          <span>books</span>
         </div>
         <div className="h-4 w-px bg-border hidden sm:block" />
         <div>
@@ -227,7 +244,13 @@ export function LearningPage() {
           title="No learning records here yet"
           description="Record a certification, online course, or technical experiment. Attach local PDFs or images and keep notes on what you actually learned."
           action={
-            <Button onClick={() => openCreate(tab === 'courses' ? 'course' : 'certification')}>
+            <Button
+              onClick={() =>
+                openCreate(
+                  tab === 'courses' ? 'course' : tab === 'books' ? 'book' : 'certification'
+                )
+              }
+            >
               <Plus className="h-4 w-4" />
               Add learning record
             </Button>
@@ -286,7 +309,7 @@ export function LearningPage() {
       ) : (
         <div className="space-y-8">
           {/* Certifications Gallery */}
-          {certifications.length > 0 && (
+          {(tab === 'all' || tab === 'certifications') && certifications.length > 0 && (
             <section className="space-y-4">
               {tab === 'all' && (
                 <h2 className="font-serif text-2xl font-normal text-ink">Certifications Gallery</h2>
@@ -386,56 +409,66 @@ export function LearningPage() {
             </section>
           )}
 
-          {/* Courses & Technical Explorations */}
-          {nonCerts.length > 0 && (
+          {/* Courses, Books & Technical Explorations */}
+          {tab !== 'certifications' && nonCerts.length > 0 && (
             <section className="space-y-4">
               {tab === 'all' && (
                 <h2 className="font-serif text-2xl font-normal text-ink">
-                  Courses &amp; Technical Explorations
+                  Courses, Books &amp; Explorations
                 </h2>
               )}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {nonCerts.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => openEntryDetail(item.id)}
-                    className="editorial-card editorial-card-interactive group flex flex-col justify-between gap-4 rounded-xl p-5 text-left cursor-pointer"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <CategoryIcon category={item.category} withContainer size="sm" />
-                        <div className="flex items-center gap-1.5">
-                          {item.isDemo && <Badge variant="demo">Demo</Badge>}
-                          <StatusBadge status={item.status} category={item.category} />
+                {nonCerts.map((item) => {
+                  const extraCats = getEntryCategories(item).slice(1);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => openEntryDetail(item.id)}
+                      className="editorial-card editorial-card-interactive group flex flex-col justify-between gap-4 rounded-xl p-5 text-left cursor-pointer"
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <CategoryIcon category={item.category} withContainer size="sm" />
+                            {extraCats.length > 0 && (
+                              <span className="truncate text-[10px] font-medium text-ink-muted">
+                                +{extraCats.map((c) => CATEGORY_MAP[c].shortLabel).join(', ')}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {item.isDemo && <Badge variant="demo">Demo</Badge>}
+                            <StatusBadge status={item.status} category={item.category} />
+                          </div>
                         </div>
+                        <h3 className="font-serif text-[20px] font-medium leading-snug text-ink group-hover:text-accent transition-colors line-clamp-2">
+                          {item.title}
+                        </h3>
+                        {(item.platform || item.issuer) && (
+                          <p className="text-xs text-ink-muted">
+                            {[item.issuer, item.platform].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                        {item.skills && item.skills.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {item.skills.slice(0, 3).map((s) => (
+                              <span
+                                key={s}
+                                className="rounded bg-accent-soft/80 px-1.5 py-0.5 text-[10px] font-medium text-accent"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <h3 className="font-serif text-[20px] font-medium leading-snug text-ink group-hover:text-accent transition-colors line-clamp-2">
-                        {item.title}
-                      </h3>
-                      {(item.platform || item.issuer) && (
-                        <p className="text-xs text-ink-muted">
-                          {[item.issuer, item.platform].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                      {item.skills && item.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-1 pt-1">
-                          {item.skills.slice(0, 3).map((s) => (
-                            <span
-                              key={s}
-                              className="rounded bg-accent-soft/80 px-1.5 py-0.5 text-[10px] font-medium text-accent"
-                            >
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="border-t border-border/70 pt-2.5 text-[11px] font-mono text-ink-muted">
-                      {formatShortDate(getEntrySortDate(item))}
-                    </div>
-                  </button>
-                ))}
+                      <div className="border-t border-border/70 pt-2.5 text-[11px] font-mono text-ink-muted">
+                        {formatShortDate(getEntrySortDate(item))}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           )}

@@ -4,7 +4,7 @@ import { LayoutGrid, Library, List, Plus, Search, X } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import { useEntries } from '@/hooks/useArchiveData';
 import type { Category, EntryStatus } from '@/types/archive';
-import { CATEGORIES, STATUS_OPTIONS } from '@/utils/categories';
+import { CATEGORIES, STATUS_OPTIONS, entryHasCategory } from '@/utils/categories';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -44,7 +44,7 @@ export function LibraryPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = entries.filter((e) => {
-      if (categoryFilter !== 'all' && e.category !== categoryFilter) return false;
+      if (categoryFilter !== 'all' && !entryHasCategory(e, categoryFilter)) return false;
       if (statusFilter !== 'all' && e.status !== statusFilter) return false;
       if (q) {
         const text = [

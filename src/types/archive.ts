@@ -20,7 +20,10 @@ export type CollectionAccent = 'olive' | 'warm' | 'slate' | 'ochre' | 'stone';
 export interface ArchiveEntry {
   id: string;
   title: string;
+  /** Primary category */
   category: Category;
+  /** Optional extra categories (e.g. a record that is both a course and certification) */
+  additionalCategories?: Category[];
   status: EntryStatus;
   platform?: string;
   /** Issuing organisation for certifications / courses */

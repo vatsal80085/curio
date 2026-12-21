@@ -52,6 +52,7 @@ export function EntryFormModal({
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Category>(defaultCategory);
+  const [additionalCategories, setAdditionalCategories] = useState<Category[]>([]);
   const [status, setStatus] = useState<EntryStatus>('planned');
   const [platform, setPlatform] = useState('');
   const [issuer, setIssuer] = useState('');
@@ -77,6 +78,7 @@ export function EntryFormModal({
     if (entry) {
       setTitle(entry.title);
       setCategory(entry.category);
+      setAdditionalCategories(entry.additionalCategories || []);
       setStatus(entry.status);
       setPlatform(entry.platform || '');
       setIssuer(entry.issuer || '');
@@ -98,6 +100,7 @@ export function EntryFormModal({
     } else {
       setTitle('');
       setCategory(defaultCategory);
+      setAdditionalCategories([]);
       setStatus('planned');
       setPlatform('');
       setIssuer('');
@@ -166,9 +169,11 @@ export function EntryFormModal({
       return;
     }
     const parsedYear = releaseYear ? Number.parseInt(releaseYear, 10) : undefined;
+    const cleanedAdditional = additionalCategories.filter((c) => c !== category);
     const payload = {
       title: cleanTitle,
       category,
+      additionalCategories: cleanedAdditional.length > 0 ? cleanedAdditional : undefined,
       status,
       platform: platform.trim() || undefined,
       issuer: issuer.trim() || undefined,
@@ -239,7 +244,14 @@ export function EntryFormModal({
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>Category *</Label>
-                <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
+                <Select
+                  value={category}
+                  onValueChange={(v) => {
+                    const next = v as Category;
+                    setCategory(next);
+                    setAdditionalCategories((prev) => prev.filter((c) => c !== next));
+                  }}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -277,6 +289,33 @@ export function EntryFormModal({
                   onChange={(e) => setPlatform(e.target.value)}
                   placeholder="e.g. Cisco, Coursera, Netflix"
                 />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Also in categories (optional)</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {CATEGORIES.filter((c) => c.value !== category).map((cat) => {
+                  const active = additionalCategories.includes(cat.value);
+                  return (
+                    <button
+                      key={cat.value}
+                      type="button"
+                      onClick={() =>
+                        setAdditionalCategories((prev) =>
+                          active ? prev.filter((c) => c !== cat.value) : [...prev, cat.value]
+                        )
+                      }
+                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-accent/35 bg-accent-soft text-accent'
+                          : 'border-border bg-surface text-ink-secondary hover:border-border-strong hover:text-ink'
+                      }`}
+                    >
+                      {cat.shortLabel}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

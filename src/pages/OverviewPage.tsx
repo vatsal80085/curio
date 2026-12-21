@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 import { useApp } from '@/contexts/AppContext';
 import { useArchiveStats } from '@/hooks/useArchiveData';
 import { clearDemoData } from '@/db/database';
-import { CATEGORY_MAP } from '@/utils/categories';
+import { CATEGORY_MAP, entryHasAnyCategory } from '@/utils/categories';
 import { formatLongDate, formatRelativeDay, formatShortDate, getEntrySortDate, getGreeting } from '@/utils/dates';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -49,11 +49,13 @@ export function OverviewPage() {
         .filter(
           (e) =>
             e.status === 'in_progress' &&
-            (e.category === 'course' ||
-              e.category === 'certification' ||
-              e.category === 'technical_exploration' ||
-              e.category === 'book' ||
-              e.category === 'web_series')
+            entryHasAnyCategory(e, [
+              'course',
+              'certification',
+              'technical_exploration',
+              'book',
+              'web_series',
+            ])
         )
         .slice(0, 4),
     [entries]

@@ -15,8 +15,9 @@ import { toast } from 'sonner';
 import { useApp } from '@/contexts/AppContext';
 import { useCollections, useEntryById } from '@/hooks/useArchiveData';
 import { deleteEntry, toggleEntryInCollection, updateEntry } from '@/db/database';
-import type { EntryStatus } from '@/types/archive';
+import type { Category, EntryStatus } from '@/types/archive';
 import {
+  CATEGORIES,
   CATEGORY_MAP,
   COLLECTION_ACCENTS,
   STATUS_OPTIONS,
@@ -80,6 +81,20 @@ export function EntryDetailDrawer() {
       toast.success(added ? `Added to "${name}".` : `Removed from "${name}".`);
     } catch {
       toast.error('Could not update collection.');
+    }
+  };
+
+  const handleToggleAdditionalCategory = async (cat: Category) => {
+    if (!entry || cat === entry.category) return;
+    const current = entry.additionalCategories || [];
+    const exists = current.includes(cat);
+    const next = exists ? current.filter((c) => c !== cat) : [...current, cat];
+    try {
+      await updateEntry(entry.id, {
+        additionalCategories: next.length > 0 ? next : undefined,
+      });
+    } catch {
+      toast.error('Could not update categories.');
     }
   };
 
@@ -179,6 +194,33 @@ export function EntryDetailDrawer() {
                       </Select>
                     </div>
                   </div>
+
+                  {/* Additional categories (multi-category toggle) */}
+                  <section className="space-y-2">
+                    <h4 className="font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
+                      Also in categories
+                    </h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CATEGORIES.filter((c) => c.value !== entry.category).map((cat) => {
+                        const active = Boolean(entry.additionalCategories?.includes(cat.value));
+                        return (
+                          <button
+                            key={cat.value}
+                            type="button"
+                            onClick={() => handleToggleAdditionalCategory(cat.value)}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                              active
+                                ? 'border-accent/35 bg-accent-soft text-accent'
+                                : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink'
+                            }`}
+                          >
+                            {active && <Check className="h-3 w-3" />}
+                            {cat.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
 
                   {/* Metadata grid */}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 border-y border-border py-4 text-sm">

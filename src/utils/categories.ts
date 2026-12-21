@@ -157,6 +157,7 @@ export const MEDIA_CATEGORIES: Category[] = ['movie', 'web_series', 'documentary
 export const LEARNING_CATEGORIES: Category[] = [
   'certification',
   'course',
+  'book',
   'technical_exploration',
 ];
 
@@ -166,6 +167,36 @@ export function isMediaCategory(category: Category): boolean {
 
 export function isLearningCategory(category: Category): boolean {
   return category === 'certification' || category === 'course';
+}
+
+export function getEntryCategories(entry: {
+  category: Category;
+  additionalCategories?: Category[];
+}): Category[] {
+  const seen = new Set<Category>([entry.category]);
+  if (entry.additionalCategories) {
+    for (const cat of entry.additionalCategories) {
+      seen.add(cat);
+    }
+  }
+  return Array.from(seen);
+}
+
+export function entryHasCategory(
+  entry: { category: Category; additionalCategories?: Category[] },
+  category: Category
+): boolean {
+  return (
+    entry.category === category ||
+    Boolean(entry.additionalCategories?.includes(category))
+  );
+}
+
+export function entryHasAnyCategory(
+  entry: { category: Category; additionalCategories?: Category[] },
+  categories: Category[]
+): boolean {
+  return categories.some((cat) => entryHasCategory(entry, cat));
 }
 
 export function getStatusLabel(status: EntryStatus, category?: Category): string {

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db/database';
 import type { ArchiveEntry, Collection, JournalEntry } from '@/types/archive';
+import { MEDIA_CATEGORIES, entryHasAnyCategory, entryHasCategory } from '@/utils/categories';
 
 export function useEntries(): { entries: ArchiveEntry[]; isLoading: boolean } {
   const result = useLiveQuery(
@@ -55,18 +56,13 @@ export function useArchiveStats() {
   const stats = useMemo(() => {
     const totalArchived = entries.length;
     const certificationsCompleted = entries.filter(
-      (e) => e.category === 'certification' && e.status === 'completed'
+      (e) => entryHasCategory(e, 'certification') && e.status === 'completed'
     ).length;
     const coursesCompleted = entries.filter(
-      (e) => e.category === 'course' && e.status === 'completed'
+      (e) => entryHasCategory(e, 'course') && e.status === 'completed'
     ).length;
     const moviesAndSeriesWatched = entries.filter(
-      (e) =>
-        (e.category === 'movie' ||
-          e.category === 'web_series' ||
-          e.category === 'documentary' ||
-          e.category === 'animated') &&
-        e.status === 'completed'
+      (e) => entryHasAnyCategory(e, MEDIA_CATEGORIES) && e.status === 'completed'
     ).length;
 
     const demoEntriesCount = entries.filter((e) => e.isDemo).length;

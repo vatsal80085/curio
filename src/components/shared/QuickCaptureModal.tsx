@@ -75,6 +75,7 @@ export function QuickCaptureModal() {
 
   const [mode, setMode] = useState<'single' | 'batch'>('single');
   const [category, setCategory] = useState<Category>(readStoredCategory);
+  const [additionalCategories, setAdditionalCategories] = useState<Category[]>([]);
   const [status, setStatus] = useState<EntryStatus>(readStoredStatus);
 
   // Single-item fields
@@ -114,6 +115,7 @@ export function QuickCaptureModal() {
 
     setMode(nextMode);
     setCategory(nextCat);
+    setAdditionalCategories([]);
     setStatus(nextStatus);
     setTitle('');
     setPlatform(quickCaptureDefaults.platform ?? '');
@@ -150,6 +152,7 @@ export function QuickCaptureModal() {
 
   const handleCategoryChange = (next: Category) => {
     setCategory(next);
+    setAdditionalCategories((prev) => prev.filter((c) => c !== next));
     setExtractYear(isMediaCategory(next));
     try {
       localStorage.setItem(LAST_CATEGORY_KEY, next);
@@ -220,9 +223,11 @@ export function QuickCaptureModal() {
     try {
       const parsedYear = releaseYear ? Number.parseInt(releaseYear, 10) : undefined;
       const effectiveDate = date || undefined;
+      const cleanedAdditional = additionalCategories.filter((c) => c !== category);
       await addEntry({
         title: cleanTitle,
         category,
+        additionalCategories: cleanedAdditional.length > 0 ? cleanedAdditional : undefined,
         status,
         platform: platform.trim() || undefined,
         issuer: issuer.trim() || undefined,
@@ -278,10 +283,12 @@ export function QuickCaptureModal() {
       const sharedTags = parseTags(sharedTagsText);
       const sharedPlat = sharedPlatform.trim() || undefined;
 
+      const cleanedAdditional = additionalCategories.filter((c) => c !== category);
       const created = await addEntriesBulk(
         itemsToCreate.map((item) => ({
           title: item.title,
           category,
+          additionalCategories: cleanedAdditional.length > 0 ? cleanedAdditional : undefined,
           status,
           releaseYear: item.releaseYear,
           platform: sharedPlat,
@@ -472,6 +479,33 @@ export function QuickCaptureModal() {
 
                 {showDetails && (
                   <div className="mt-3 space-y-3 rounded-lg border border-border bg-surface-muted/35 p-4 animate-curio-in">
+                    <div className="space-y-1.5">
+                      <Label>Also in categories</Label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CATEGORIES.filter((c) => c.value !== category).map((cat) => {
+                          const active = additionalCategories.includes(cat.value);
+                          return (
+                            <button
+                              key={cat.value}
+                              type="button"
+                              onClick={() =>
+                                setAdditionalCategories((prev) =>
+                                  active ? prev.filter((c) => c !== cat.value) : [...prev, cat.value]
+                                )
+                              }
+                              className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-accent/35 bg-accent-soft text-accent'
+                                  : 'border-border bg-surface text-ink-secondary hover:text-ink'
+                              }`}
+                            >
+                              {cat.shortLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label htmlFor="qc-platform">Platform / Source</Label>
@@ -842,7 +876,34 @@ export function QuickCaptureModal() {
                 </button>
 
                 {showShared && (
-                  <div className="mt-2.5 grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface-muted/35 p-3.5 sm:grid-cols-2 animate-curio-in">
+                  <div className="mt-2.5 space-y-3 rounded-lg border border-border bg-surface-muted/35 p-3.5 animate-curio-in">
+                    <div className="space-y-1.5">
+                      <Label>Also in categories (applies to all)</Label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CATEGORIES.filter((c) => c.value !== category).map((cat) => {
+                          const active = additionalCategories.includes(cat.value);
+                          return (
+                            <button
+                              key={cat.value}
+                              type="button"
+                              onClick={() =>
+                                setAdditionalCategories((prev) =>
+                                  active ? prev.filter((c) => c !== cat.value) : [...prev, cat.value]
+                                )
+                              }
+                              className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-accent/35 bg-accent-soft text-accent'
+                                  : 'border-border bg-surface text-ink-secondary hover:text-ink'
+                              }`}
+                            >
+                              {cat.shortLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="qb-platform">Platform / Source</Label>
                       <Input
@@ -860,6 +921,7 @@ export function QuickCaptureModal() {
                         onChange={(e) => setSharedTagsText(e.target.value)}
                         placeholder="e.g. backlog, 2025"
                       />
+                    </div>
                     </div>
                   </div>
                 )}

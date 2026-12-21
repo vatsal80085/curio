@@ -4,7 +4,7 @@ import { BookMarked, Clock, Plus } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import { useEntries, useJournalEntries } from '@/hooks/useArchiveData';
 import type { Category, EntryStatus } from '@/types/archive';
-import { CATEGORY_MAP } from '@/utils/categories';
+import { CATEGORY_MAP, MEDIA_CATEGORIES, entryHasAnyCategory, entryHasCategory } from '@/utils/categories';
 import { formatMonthYear, formatShortDate, getEntrySortDate } from '@/utils/dates';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -47,22 +47,16 @@ export function TimelinePage() {
 
     for (const e of entries) {
       if (filter === 'journal') continue;
-      if (
-        filter === 'media' &&
-        e.category !== 'movie' &&
-        e.category !== 'web_series' &&
-        e.category !== 'documentary' &&
-        e.category !== 'animated'
-      ) {
+      if (filter === 'media' && !entryHasAnyCategory(e, MEDIA_CATEGORIES)) {
         continue;
       }
-      if (filter === 'reading' && e.category !== 'book' && e.category !== 'article') continue;
+      if (filter === 'reading' && !entryHasAnyCategory(e, ['book', 'article'])) continue;
       if (
         (filter === 'certification' ||
           filter === 'course' ||
           filter === 'technical_exploration' ||
           filter === 'personal_activity') &&
-        e.category !== filter
+        !entryHasCategory(e, filter)
       ) {
         continue;
       }

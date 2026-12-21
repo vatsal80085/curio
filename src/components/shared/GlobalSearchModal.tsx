@@ -4,7 +4,7 @@ import { BookText, CornerDownLeft, Search, X } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import { useEntries, useJournalEntries } from '@/hooks/useArchiveData';
 import type { Category } from '@/types/archive';
-import { CATEGORIES, CATEGORY_MAP } from '@/utils/categories';
+import { CATEGORIES, CATEGORY_MAP, entryHasCategory } from '@/utils/categories';
 import { formatShortDate } from '@/utils/dates';
 import {
   Dialog,
@@ -44,7 +44,7 @@ export function GlobalSearchModal() {
 
     if (filterCat !== 'journal') {
       for (const e of entries) {
-        if (filterCat !== 'all' && e.category !== filterCat) continue;
+        if (filterCat !== 'all' && !entryHasCategory(e, filterCat)) continue;
         const haystack = [
           e.title,
           e.description,

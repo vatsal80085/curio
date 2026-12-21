@@ -3,7 +3,7 @@ import { Film, Plus, Search } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import { useEntries } from '@/hooks/useArchiveData';
 import type { Category, EntryStatus } from '@/types/archive';
-import { isMediaCategory } from '@/utils/categories';
+import { MEDIA_CATEGORIES, entryHasAnyCategory, entryHasCategory } from '@/utils/categories';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,7 @@ export function WatchlistPage() {
   const [formOpen, setFormOpen] = useState(false);
 
   const mediaItems = useMemo(
-    () => entries.filter((e) => isMediaCategory(e.category)),
+    () => entries.filter((e) => entryHasAnyCategory(e, MEDIA_CATEGORIES)),
     [entries]
   );
 
@@ -33,7 +33,7 @@ export function WatchlistPage() {
     const q = query.trim().toLowerCase();
     return mediaItems.filter((item) => {
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-      if (typeFilter !== 'all' && item.category !== typeFilter) return false;
+      if (typeFilter !== 'all' && !entryHasCategory(item, typeFilter)) return false;
       if (q) {
         const hay = [item.title, item.genre, item.platform, item.notes, ...item.tags]
           .filter(Boolean)

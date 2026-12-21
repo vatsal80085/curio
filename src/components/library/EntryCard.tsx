@@ -1,5 +1,5 @@
 import type { ArchiveEntry } from '@/types/archive';
-import { CATEGORY_MAP } from '@/utils/categories';
+import { CATEGORY_MAP, getEntryCategories } from '@/utils/categories';
 import { formatShortDate, getEntrySortDate } from '@/utils/dates';
 import { Badge } from '@/components/ui/badge';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
@@ -13,6 +13,7 @@ interface EntryCardProps {
 
 export function EntryGridCard({ entry, onClick }: EntryCardProps) {
   const meta = CATEGORY_MAP[entry.category];
+  const extraCats = getEntryCategories(entry).slice(1);
   const displayDate = getEntrySortDate(entry);
 
   return (
@@ -25,7 +26,10 @@ export function EntryGridCard({ entry, onClick }: EntryCardProps) {
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <CategoryIcon category={entry.category} withContainer size="sm" />
-            <span className="truncate text-xs text-ink-secondary">{meta.singular}</span>
+            <span className="truncate text-xs text-ink-secondary">
+              {meta.singular}
+              {extraCats.length > 0 && ` +${extraCats.length}`}
+            </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {entry.isDemo && <Badge variant="demo">Demo</Badge>}
