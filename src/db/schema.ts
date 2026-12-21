@@ -4,6 +4,7 @@ export const categorySchema = z.enum([
   'movie',
   'web_series',
   'documentary',
+  'animated',
   'course',
   'certification',
   'book',

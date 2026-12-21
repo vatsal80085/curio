@@ -411,7 +411,7 @@ export function EntryDetailDrawer() {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between border-t border-border bg-surface-muted/30 px-6 py-3.5">
+                <div className="flex items-center justify-between border-t border-border bg-surface-muted/30 px-6 py-3.5 pb-[max(env(safe-area-inset-bottom),0.875rem)]">
                   <Button
                     variant="outline"
                     size="sm"

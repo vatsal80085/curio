@@ -64,7 +64,8 @@ export function useArchiveStats() {
       (e) =>
         (e.category === 'movie' ||
           e.category === 'web_series' ||
-          e.category === 'documentary') &&
+          e.category === 'documentary' ||
+          e.category === 'animated') &&
         e.status === 'completed'
     ).length;
 

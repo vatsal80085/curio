@@ -20,7 +20,7 @@ export function WatchlistPage() {
   const { openEntryDetail } = useApp();
   const { entries } = useEntries();
   const [statusFilter, setStatusFilter] = useState<WatchStatusFilter>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'movie' | 'web_series' | 'documentary'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'movie' | 'web_series' | 'documentary' | 'animated'>('all');
   const [query, setQuery] = useState('');
   const [formOpen, setFormOpen] = useState(false);
 
@@ -75,10 +75,10 @@ export function WatchlistPage() {
 
       {/* Instant name-only quick add / paste list */}
       <QuickAddBar
-        categories={['movie', 'web_series', 'documentary']}
+        categories={['movie', 'web_series', 'documentary', 'animated']}
         defaultCategory="movie"
         defaultStatus="completed"
-        placeholder="Type a movie, series, or documentary name (or paste a list)..."
+        placeholder="Type a movie, series, anime, or doc (or paste a list)..."
       />
 
       {/* Status tabs */}
@@ -128,7 +128,8 @@ export function WatchlistPage() {
             { id: 'movie', label: 'Movies' },
             { id: 'web_series', label: 'Web Series' },
             { id: 'documentary', label: 'Documentaries' },
-          ] as { id: 'all' | Extract<Category, 'movie' | 'web_series' | 'documentary'>; label: string }[]
+            { id: 'animated', label: 'Animated' },
+          ] as { id: 'all' | Extract<Category, 'movie' | 'web_series' | 'documentary' | 'animated'>; label: string }[]
         ).map((f) => (
           <button
             key={f.id}

@@ -60,6 +60,17 @@ export const CATEGORIES: CategoryMeta[] = [
     dotColor: 'bg-slate',
   },
   {
+    value: 'animated',
+    label: 'Animated Movies & Shows',
+    singular: 'Animated',
+    shortLabel: 'Animated',
+    group: 'media',
+    icon: Sparkles,
+    toneClass: 'text-slate',
+    softBgClass: 'bg-slate-soft text-slate',
+    dotColor: 'bg-slate',
+  },
+  {
     value: 'course',
     label: 'Courses',
     singular: 'Course',
@@ -142,7 +153,7 @@ export const CATEGORY_MAP: Record<Category, CategoryMeta> = Object.fromEntries(
   CATEGORIES.map((c) => [c.value, c])
 ) as Record<Category, CategoryMeta>;
 
-export const MEDIA_CATEGORIES: Category[] = ['movie', 'web_series', 'documentary'];
+export const MEDIA_CATEGORIES: Category[] = ['movie', 'web_series', 'documentary', 'animated'];
 export const LEARNING_CATEGORIES: Category[] = [
   'certification',
   'course',

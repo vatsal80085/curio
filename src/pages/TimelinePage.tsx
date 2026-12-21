@@ -51,7 +51,8 @@ export function TimelinePage() {
         filter === 'media' &&
         e.category !== 'movie' &&
         e.category !== 'web_series' &&
-        e.category !== 'documentary'
+        e.category !== 'documentary' &&
+        e.category !== 'animated'
       ) {
         continue;
       }

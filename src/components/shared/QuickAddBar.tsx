@@ -97,13 +97,13 @@ export function QuickAddBar({
             placeholder ||
             `Add a ${meta.singular.toLowerCase()} by name (or paste multiple lines)...`
           }
-          className="h-9 min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+          className="h-10 sm:h-9 min-w-0 flex-1 bg-transparent text-base sm:text-sm text-ink placeholder:text-ink-muted focus:outline-none"
         />
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
         {categories.length > 1 && (
-          <div className="w-[132px]">
+          <div className="flex-1 min-w-[125px] sm:flex-none sm:w-[140px]">
             <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
               <SelectTrigger className="h-8 border-border/80 bg-surface-muted/50 text-xs">
                 <SelectValue />
@@ -119,7 +119,7 @@ export function QuickAddBar({
           </div>
         )}
 
-        <div className="w-[126px]">
+        <div className="flex-1 min-w-[115px] sm:flex-none sm:w-[126px]">
           <Select value={status} onValueChange={(v) => setStatus(v as EntryStatus)}>
             <SelectTrigger className="h-8 border-border/80 bg-surface-muted/50 text-xs">
               <SelectValue />

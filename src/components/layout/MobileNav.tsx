@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
-  BookMarked,
+  Film,
   LayoutDashboard,
   Library,
+  Lock,
   Menu,
   Moon,
   Plus,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { isCloudModeActive, logoutCloud } from '@/db/cloudSync';
 import { cn } from '@/utils/cn';
 import { CurioLogoMark, NAV_ITEMS } from '@/components/layout/Sidebar';
 import { Button } from '@/components/ui/button';
@@ -26,7 +28,7 @@ export function MobileNav() {
   const bottomItems = [
     { to: '/', label: 'Home', icon: LayoutDashboard, end: true },
     { to: '/library', label: 'Library', icon: Library },
-    { to: '/journal', label: 'Journal', icon: BookMarked },
+    { to: '/watchlist', label: 'Watchlist', icon: Film },
   ];
 
   return (
@@ -123,7 +125,7 @@ export function MobileNav() {
               })}
             </nav>
 
-            <div className="pt-3 border-t border-border">
+            <div className="pt-3 border-t border-border space-y-2">
               <Button
                 className="w-full"
                 onClick={() => {
@@ -134,6 +136,18 @@ export function MobileNav() {
                 <Plus className="h-4 w-4" />
                 Quick capture
               </Button>
+              {isCloudModeActive() && (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    void logoutCloud().then(() => window.location.reload());
+                  }}
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Lock archive
+                </Button>
+              )}
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>

@@ -2,6 +2,7 @@ export type Category =
   | 'movie'
   | 'web_series'
   | 'documentary'
+  | 'animated'
   | 'course'
   | 'certification'
   | 'book'
